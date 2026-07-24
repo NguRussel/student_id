@@ -1,0 +1,50 @@
+{
+  "title": "SEN3244 - Student ID App Overview",
+  "uid": "sen3244-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Apache - Requests/sec",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "rate(apache_accesses_total[1m])", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Apache - Busy Workers",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        { "expr": "apache_workers{state=\"busy\"}", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "MySQL - Up",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        { "expr": "mysql_up", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "MySQL - Active Connections",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "mysql_global_status_threads_connected", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Apache - Total Traffic (bytes)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "rate(apache_sent_kbytes_total[5m]) * 1024", "refId": "A" }
+      ]
+    }
+  ]
+}

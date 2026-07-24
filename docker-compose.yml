@@ -1,0 +1,116 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    container_name: sen3244_app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: appuser
+      DB_PASSWORD: apppassword
+      DB_NAME: id
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app_net
+
+  db:
+    image: mysql:8.0
+    container_name: sen3244_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: id
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppassword
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app_net
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: sen3244_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+    networks:
+      - app_net
+
+  # --- Monitoring stack (Part A: Continuous Monitoring — Prometheus & Grafana) ---
+
+  mysqld-exporter:
+   image: prom/mysqld-exporter:latest
+   container_name: sen3244_mysqld_exporter
+   restart: unless-stopped
+   command:
+    - "--config.my-cnf=/etc/mysqld-exporter/.my.cnf"
+   volumes:
+    - ./monitoring/mysql/.my.cnf:/etc/mysqld-exporter/.my.cnf:ro
+   depends_on:
+    - db
+   networks:
+    - app_net
+
+  apache-exporter:
+    image: lusotycoon/apache-exporter:latest
+    container_name: sen3244_apache_exporter
+    restart: unless-stopped
+    command: ["--scrape_uri", "http://app/server-status?auto"]
+    depends_on:
+      - app
+    networks:
+      - app_net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sen3244_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - app_net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sen3244_grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - app_net
+
+volumes:
+  db_data:
+  grafana_data:
+
+networks:
+  app_net:
+    driver: bridge

@@ -1,0 +1,10 @@
+.git
+.gitignore
+k8s/
+ansible/
+monitoring/
+tests/
+docs/
+*.md
+docker-compose.yml
+Jenkinsfile

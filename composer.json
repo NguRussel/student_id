@@ -1,0 +1,14 @@
+{
+    "name": "ictu/sen3244-student-id-app",
+    "description": "Student ID Card Generator - SEN3244 Software Architecture project",
+    "type": "project",
+    "require": {
+        "php": ">=8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}

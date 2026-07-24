@@ -1,0 +1,22 @@
+# Demonstrates the "scalability" quality attribute: the app tier scales
+# out automatically under load instead of being a fixed pair of pods.
+# Requires the metrics-server addon (e.g. `minikube addons enable metrics-server`).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app-hpa
+  namespace: sen3244
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

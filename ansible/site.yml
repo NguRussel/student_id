@@ -1,0 +1,16 @@
+---
+# site.yml
+# Provisions a target machine with Docker + Docker Compose and deploys
+# the full application stack (app, MySQL, monitoring). This is the
+# Infrastructure-as-Code piece of Part A: instead of manually SSH-ing
+# in and running commands, the whole server setup is declarative and
+# repeatable via `ansible-playbook site.yml`.
+
+- name: Provision and deploy SEN3244 Student ID App
+  hosts: app_servers
+  become: true
+  vars:
+    app_repo_dest: /opt/sen3244-student-id-app
+
+  roles:
+    - docker_stack
